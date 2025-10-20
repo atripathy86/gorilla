@@ -163,9 +163,21 @@ class NexusHandler(BaseHandler):
                 "return_full_text": False,
             },
         }
+        
+        # Use local endpoint utils for flexible endpoint configuration
+        from bfcl_eval.model_handler.local_endpoint_utils import should_use_local_endpoint
+        import os
+        
+        if should_use_local_endpoint():
+            url = os.getenv("OPENAI_BASE_URL", "http://nexusraven.nexusflow.ai")
+            print(f"DEBUG Nexus: Using local endpoint - url = {url}")
+        else:
+            url = "http://nexusraven.nexusflow.ai"
+            print(f"DEBUG Nexus: Using cloud endpoint - url = {url}")
+        
         start_time = time.time()
         api_response = requests.post(
-            "http://nexusraven.nexusflow.ai", headers=headers, json=payload
+            url, headers=headers, json=payload
         )
         end_time = time.time()
 

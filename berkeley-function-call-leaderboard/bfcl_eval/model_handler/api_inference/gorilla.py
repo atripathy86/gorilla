@@ -49,14 +49,26 @@ class GorillaHandler(BaseHandler):
             "functions": inference_data["tools"],
             "temperature": self.temperature,
         }
-        url = "https://luigi.millennium.berkeley.edu:443/v1/chat/completions"
+        
+        # Use local endpoint utils for flexible endpoint configuration
+        from bfcl_eval.model_handler.local_endpoint_utils import should_use_local_endpoint
+        import os
+        
+        if should_use_local_endpoint():
+            url = os.getenv("OPENAI_BASE_URL", "https://luigi.millennium.berkeley.edu:443/v1/chat/completions")
+            auth_header = f"Bearer {os.getenv('OPENAI_API_KEY', 'EMPTY')}"
+            print(f"DEBUG Gorilla: Using local endpoint - url = {url}")
+        else:
+            url = "https://luigi.millennium.berkeley.edu:443/v1/chat/completions"
+            auth_header = "EMPTY"  # Hosted for free with ❤️ from UC Berkeley
+            print(f"DEBUG Gorilla: Using cloud endpoint - url = {url}")
 
         start_time = time.time()
         api_response = requests.post(
             url,
             headers={
                 "Content-Type": "application/json",
-                "Authorization": "EMPTY",  # Hosted for free with ❤️ from UC Berkeley
+                "Authorization": auth_header,
             },
             data=json.dumps(requestData),
         )

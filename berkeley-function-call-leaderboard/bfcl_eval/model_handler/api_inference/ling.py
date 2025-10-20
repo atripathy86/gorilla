@@ -27,8 +27,22 @@ class LingAPIHandler(OpenAICompletionsHandler):
     ) -> None:
         super().__init__(model_name, temperature, registry_name, is_fc_model, **kwargs)
         self.model_style = ModelStyle.OPENAI_COMPLETIONS
-        api_url = "https://bailingchat.alipay.com"
-        self.client = OpenAI(base_url=api_url, api_key=os.getenv("LING_API_KEY"))
+        
+        # ORIGINAL CODE (commented out for OpenAI compatibility):
+        # self.client = OpenAI(
+        #     base_url="https://bailingchat.alipay.com",
+        #     api_key=os.getenv("LING_API_KEY"),
+        # )
+        
+        # MODIFIED FOR OPENAI COMPATIBILITY:
+        # Use local endpoint utils for flexible endpoint configuration
+        from bfcl_eval.model_handler.local_endpoint_utils import get_openai_client_for_service
+        
+        self.client = get_openai_client_for_service(
+            original_api_key_env="LING_API_KEY",
+            original_base_url="https://bailingchat.alipay.com",
+            service_name="Ling"
+        )
 
     @retry_with_backoff(error_type=[RateLimitError, json.JSONDecodeError])
     def generate_with_backoff(self, **kwargs):

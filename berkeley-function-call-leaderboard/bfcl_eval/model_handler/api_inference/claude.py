@@ -33,7 +33,19 @@ class ClaudeHandler(BaseHandler):
     ) -> None:
         super().__init__(model_name, temperature, registry_name, is_fc_model, **kwargs)
         self.model_style = ModelStyle.ANTHROPIC
-        self.client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+        
+        # ORIGINAL CODE (commented out for OpenAI compatibility):
+        # self.client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+        
+        # MODIFIED FOR OPENAI COMPATIBILITY:
+        # Use local endpoint utils for flexible endpoint configuration
+        from bfcl_eval.model_handler.local_endpoint_utils import get_openai_client_for_service
+        
+        self.client = get_openai_client_for_service(
+            original_api_key_env="ANTHROPIC_API_KEY",
+            original_base_url="https://api.anthropic.com",
+            service_name="Claude"
+        )
 
     def decode_ast(self, result, language, has_tool_call_tag):
         if not self.is_fc_model:

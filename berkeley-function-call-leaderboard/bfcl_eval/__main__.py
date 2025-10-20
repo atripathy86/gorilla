@@ -148,6 +148,11 @@ def generate(
         "--run-ids",
         help="If true, also run the test entry mentioned in the test_case_ids_to_generate.json file, in addition to the --test_category argument.",
     ),
+    use_local_endpoint: bool = typer.Option(
+        False,
+        "--use-local-endpoint",
+        help="Use local OpenAI-compatible endpoint instead of cloud APIs. Requires OPENAI_API_KEY and OPENAI_BASE_URL environment variables to be set.",
+    ),
 ):
     """
     Generate the LLM response for one or more models on a test-category (same as openfunctions_evaluation.py).
@@ -168,7 +173,16 @@ def generate(
         result_dir=result_dir,
         allow_overwrite=allow_overwrite,
         run_ids=run_ids,
+        use_local_endpoint=use_local_endpoint,
     )
+    
+    # Set environment variable for local endpoint usage
+    if use_local_endpoint:
+        os.environ["BFCL_USE_LOCAL_ENDPOINT"] = "true"
+        print("Using local OpenAI-compatible endpoint for all API handlers")
+    else:
+        os.environ["BFCL_USE_LOCAL_ENDPOINT"] = "false"
+    
     load_dotenv(dotenv_path=DOTENV_PATH, verbose=True, override=True)  # Load the .env file
     generation_main(args)
 

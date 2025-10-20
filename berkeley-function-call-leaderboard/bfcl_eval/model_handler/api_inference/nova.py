@@ -27,6 +27,9 @@ class NovaHandler(BaseHandler):
         super().__init__(model_name, temperature, registry_name, is_fc_model, **kwargs)
         self.model_style = ModelStyle.AMAZON
         self.is_fc_model = True
+        
+        # Note: Nova uses AWS Bedrock which is not OpenAI-compatible,
+        # so local endpoint configuration is not supported for this handler
         _session = boto3.Session(
             profile_name=os.getenv("AWS_SSO_PROFILE_NAME"), region_name="us-east-1"
         )

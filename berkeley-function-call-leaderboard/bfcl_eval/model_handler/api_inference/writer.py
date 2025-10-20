@@ -17,7 +17,25 @@ class WriterHandler(OpenAICompletionsHandler):
     ) -> None:
         super().__init__(model_name, temperature, registry_name, is_fc_model, **kwargs)
         self.model_style = ModelStyle.WRITER
-        self.client = Writer(api_key=os.getenv("WRITER_API_KEY"))
+        
+        # ORIGINAL CODE (commented out for OpenAI compatibility):
+        # self.client = Writer(api_key=os.getenv("WRITER_API_KEY"))
+        
+        # MODIFIED FOR OPENAI COMPATIBILITY:
+        # Use local endpoint utils for flexible endpoint configuration
+        from bfcl_eval.model_handler.local_endpoint_utils import should_use_local_endpoint
+        
+        if should_use_local_endpoint():
+            # Use OpenAI client for local endpoint
+            from bfcl_eval.model_handler.local_endpoint_utils import get_openai_client_for_service
+            self.client = get_openai_client_for_service(
+                original_api_key_env="WRITER_API_KEY",
+                original_base_url="https://api.writer.com",
+                service_name="Writer"
+            )
+        else:
+            # Use original Writer client for cloud API
+            self.client = Writer(api_key=os.getenv("WRITER_API_KEY"))
 
     #### FC methods ####
 

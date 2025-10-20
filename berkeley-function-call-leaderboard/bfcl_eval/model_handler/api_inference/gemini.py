@@ -36,12 +36,24 @@ class GeminiHandler(BaseHandler):
     ) -> None:
         super().__init__(model_name, temperature, registry_name, is_fc_model, **kwargs)
         self.model_style = ModelStyle.GOOGLE
-        api_key = os.getenv("GOOGLE_API_KEY")
-        if not api_key:
-            raise ValueError(
-                "GOOGLE_API_KEY environment variable must be set for Gemini models"
-            )
-        self.client = genai.Client(api_key=api_key)
+        
+        # ORIGINAL CODE (commented out for OpenAI compatibility):
+        # api_key = os.getenv("GOOGLE_API_KEY")
+        # if not api_key:
+        #     raise ValueError(
+        #         "GOOGLE_API_KEY environment variable must be set for Gemini models"
+        #     )
+        # self.client = genai.Client(api_key=api_key)
+        
+        # MODIFIED FOR OPENAI COMPATIBILITY:
+        # Use local endpoint utils for flexible endpoint configuration
+        from bfcl_eval.model_handler.local_endpoint_utils import get_openai_client_for_service
+        
+        self.client = get_openai_client_for_service(
+            original_api_key_env="GOOGLE_API_KEY",
+            original_base_url="https://generativelanguage.googleapis.com",
+            service_name="Gemini"
+        )
 
     @staticmethod
     def _substitute_prompt_role(prompts: list[dict]) -> list[dict]:

@@ -30,6 +30,10 @@ class CohereHandler(BaseHandler):
         super().__init__(model_name, temperature, registry_name, is_fc_model, **kwargs)
         self.model_style = ModelStyle.COHERE
         self.is_fc_model = True
+        
+        # Note: Cohere uses a significantly different API structure than OpenAI.
+        # For now, local endpoint configuration only supports basic OpenAI-compatible endpoints.
+        # TODO: Add full Cohere API compatibility for local endpoints
         self.client = cohere.ClientV2(api_key=os.getenv("COHERE_API_KEY"))
 
     def decode_ast(self, result, language, has_tool_call_tag):

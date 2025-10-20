@@ -30,7 +30,24 @@ class MistralHandler(BaseHandler):
         super().__init__(model_name, temperature, registry_name, is_fc_model, **kwargs)
         self.model_style = ModelStyle.MISTRAL
 
-        self.client = Mistral(api_key=os.getenv("MISTRAL_API_KEY"))
+        # ORIGINAL CODE (commented out for OpenAI compatibility):
+        # self.client = Mistral(api_key=os.getenv("MISTRAL_API_KEY"))
+
+        # MODIFIED FOR OPENAI COMPATIBILITY:
+        # Use local endpoint utils for flexible endpoint configuration
+        from bfcl_eval.model_handler.local_endpoint_utils import should_use_local_endpoint
+        
+        if should_use_local_endpoint():
+            # Use OpenAI client for local endpoint
+            from bfcl_eval.model_handler.local_endpoint_utils import get_openai_client_for_service
+            self.client = get_openai_client_for_service(
+                original_api_key_env="MISTRAL_API_KEY",
+                original_base_url="https://api.mistral.ai",
+                service_name="Mistral"
+            )
+        else:
+            # Use original Mistral client for cloud API
+            self.client = Mistral(api_key=os.getenv("MISTRAL_API_KEY"))
 
     def decode_ast(self, result, language, has_tool_call_tag):
         if self.is_fc_model:
@@ -53,7 +70,21 @@ class MistralHandler(BaseHandler):
     @retry_with_backoff(error_message_pattern=r".*Status 429.*")
     def generate_with_backoff(self, **kwargs):
         start_time = time.time()
-        api_response = self.client.chat.complete(**kwargs)
+        
+        # ORIGINAL CODE (commented out for OpenAI compatibility):
+        # api_response = self.client.chat.complete(**kwargs)
+        
+        # MODIFIED FOR OPENAI COMPATIBILITY:
+        # Use different methods based on client type
+        from bfcl_eval.model_handler.local_endpoint_utils import should_use_local_endpoint
+        
+        if should_use_local_endpoint():
+            # OpenAI client uses different method
+            api_response = self.client.chat.completions.create(**kwargs)
+        else:
+            # Original Mistral client method
+            api_response = self.client.chat.complete(**kwargs)
+            
         end_time = time.time()
 
         return api_response, end_time - start_time

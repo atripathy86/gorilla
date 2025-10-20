@@ -21,9 +21,20 @@ class FireworksHandler(OpenAICompletionsHandler):
         super().__init__(model_name, temperature, registry_name, is_fc_model, **kwargs)
         self.model_style = ModelStyle.FIREWORK_AI
 
-        self.client = OpenAI(
-            base_url="https://api.fireworks.ai/inference/v1",
-            api_key=os.getenv("FIREWORKS_API_KEY"),
+        # ORIGINAL CODE (commented out for OpenAI compatibility):
+        # self.client = OpenAI(
+        #     base_url="https://api.fireworks.ai/inference/v1",
+        #     api_key=os.getenv("FIREWORKS_API_KEY"),
+        # )
+
+        # MODIFIED FOR OPENAI COMPATIBILITY:
+        # Use local endpoint utils for flexible endpoint configuration
+        from bfcl_eval.model_handler.local_endpoint_utils import get_openai_client_for_service
+        
+        self.client = get_openai_client_for_service(
+            original_api_key_env="FIREWORKS_API_KEY",
+            original_base_url="https://api.fireworks.ai/inference/v1",
+            service_name="Fireworks"
         )
 
     #### FC methods ####

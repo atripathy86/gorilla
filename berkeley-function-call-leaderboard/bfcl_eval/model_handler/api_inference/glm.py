@@ -15,8 +15,12 @@ class GLMAPIHandler(OpenAICompletionsHandler):
         **kwargs,
     ) -> None:
         super().__init__(model_name, temperature, registry_name, is_fc_model, **kwargs)
-        self.client = OpenAI(
-            api_key=os.getenv("GLM_API_KEY"),
-            base_url="https://open.bigmodel.cn/api/paas/v4/",
-            timeout=httpx.Timeout(timeout=300.0, connect=8.0),
+        
+        # Use local endpoint utils for flexible endpoint configuration
+        from bfcl_eval.model_handler.local_endpoint_utils import get_openai_client_for_service
+        
+        self.client = get_openai_client_for_service(
+            original_api_key_env="GLM_API_KEY",
+            original_base_url="https://open.bigmodel.cn/api/paas/v4/",
+            service_name="GLM"
         )
